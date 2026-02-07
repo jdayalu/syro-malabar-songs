@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEC Form 10-K Preparation &mdash; Master Prompt</title>
+<style>
+  :root {
+    --navy: #0a1628;
+    --dark-blue: #12243d;
+    --blue: #1a3a5c;
+    --accent: #3b82f6;
+    --accent-light: #60a5fa;
+    --gold: #f59e0b;
+    --gold-light: #fbbf24;
+    --green: #10b981;
+    --red: #ef4444;
+    --orange: #f97316;
+    --purple: #8b5cf6;
+    --slate: #94a3b8;
+    --light: #e2e8f0;
+    --white: #f8fafc;
+    --card-bg: #162032;
+    --card-border: #1e3a5f;
+    --glow: rgba(59, 130, 246, 0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--navy);
+    color: var(--light);
+    line-height: 1.65;
+    overflow-x: hidden;
+  }
+
+  /* ── Animated Background ── */
+  .bg-grid {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(59,130,246,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(59,130,246,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  .bg-glow {
+    position: fixed; top: -200px; right: -200px; width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(59,130,246,0.08), transparent 70%);
+    z-index: 0; pointer-events: none;
+  }
+  .bg-glow-2 {
+    position: fixed; bottom: -200px; left: -200px; width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(245,158,11,0.06), transparent 70%);
+    z-index: 0; pointer-events: none;
+  }
+
+  /* ── Layout ── */
+  .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+  /* ── Header ── */
+  header {
+    padding: 48px 0 32px;
+    text-align: center;
+    border-bottom: 1px solid var(--card-border);
+    margin-bottom: 48px;
+  }
+  .sec-badge {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: linear-gradient(135deg, var(--gold), var(--orange));
+    color: var(--navy); font-weight: 700; font-size: 13px;
+    padding: 6px 18px; border-radius: 20px; text-transform: uppercase;
+    letter-spacing: 1.5px; margin-bottom: 20px;
+  }
+  .sec-badge svg { width: 16px; height: 16px; }
+  header h1 {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--white), var(--accent-light));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; margin-bottom: 12px;
+  }
+  header .subtitle {
+    font-size: 1.15rem; color: var(--slate); max-width: 680px; margin: 0 auto 24px;
+  }
+  .meta-pills {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+  }
+  .meta-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    padding: 6px 14px; border-radius: 8px; font-size: 13px; color: var(--slate);
+  }
+  .meta-pill .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+  }
+  .dot-blue { background: var(--accent); }
+  .dot-gold { background: var(--gold); }
+  .dot-green { background: var(--green); }
+  .dot-purple { background: var(--purple); }
+
+  /* ── Tabs Navigation ── */
+  .tabs-wrapper {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10, 22, 40, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--card-border);
+    margin-bottom: 40px;
+  }
+  .tabs {
+    display: flex; gap: 0; overflow-x: auto;
+    scrollbar-width: none; -ms-overflow-style: none;
+    max-width: 1280px; margin: 0 auto; padding: 0 24px;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    padding: 14px 22px; font-size: 14px; font-weight: 600;
+    color: var(--slate); background: none; border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer; white-space: nowrap; transition: all 0.25s;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--accent-light); }
+  .tab-btn.active {
+    color: var(--accent-light);
+    border-bottom-color: var(--accent);
+  }
+
+  /* ── Tab Content ── */
+  .tab-content { display: none; animation: fadeUp 0.4s ease; }
+  .tab-content.active { display: block; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Section Cards ── */
+  .section-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 36px;
+    margin-bottom: 28px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .section-card:hover {
+    border-color: var(--accent);
+    box-shadow: 0 0 30px var(--glow);
+  }
+  .section-card h2 {
+    font-size: 1.5rem; font-weight: 700; color: var(--white);
+    margin-bottom: 8px; display: flex; align-items: center; gap: 12px;
+  }
+  .section-card h2 .icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .section-card .section-desc {
+    color: var(--slate); font-size: 0.95rem; margin-bottom: 24px;
+    padding-left: 48px;
+  }
+  .section-card h3 {
+    font-size: 1.05rem; color: var(--accent-light); font-weight: 600;
+    margin: 24px 0 12px; display: flex; align-items: center; gap: 8px;
+  }
+  .section-card h3::before {
+    content: ''; width: 3px; height: 18px;
+    background: var(--accent); border-radius: 2px;
+  }
+
+  /* ── Role Card ── */
+  .role-card {
+    background: linear-gradient(135deg, var(--dark-blue), var(--blue));
+    border: 1px solid var(--accent);
+    border-radius: 16px; padding: 36px;
+    margin-bottom: 32px; position: relative; overflow: hidden;
+  }
+  .role-card::before {
+    content: ''; position: absolute; top: -50%; right: -30%;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(59,130,246,0.1), transparent 60%);
+  }
+  .role-card h2 { color: var(--accent-light); margin-bottom: 16px; font-size: 1.3rem; }
+  .role-card p { color: var(--light); position: relative; font-size: 1.05rem; }
+
+  /* ── Lists ── */
+  .check-list, .item-list, .flag-list {
+    list-style: none; padding: 0;
+  }
+  .check-list li, .item-list li, .flag-list li {
+    padding: 10px 0 10px 32px; position: relative;
+    color: var(--light); font-size: 0.95rem;
+    border-bottom: 1px solid rgba(30, 58, 95, 0.5);
+  }
+  .check-list li:last-child, .item-list li:last-child, .flag-list li:last-child {
+    border-bottom: none;
+  }
+  .check-list li::before {
+    content: '✓'; position: absolute; left: 4px; top: 10px;
+    color: var(--green); font-weight: 700; font-size: 14px;
+  }
+  .item-list li::before {
+    content: ''; position: absolute; left: 8px; top: 18px;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent); opacity: 0.7;
+  }
+  .flag-list li::before {
+    content: '⚑'; position: absolute; left: 4px; top: 10px;
+    color: var(--gold); font-size: 14px;
+  }
+
+  /* ── Numbered Items ── */
+  .numbered-group {
+    counter-reset: item-counter;
+  }
+  .numbered-item {
+    display: flex; gap: 16px; align-items: flex-start;
+    padding: 16px 0;
+    border-bottom: 1px solid rgba(30, 58, 95, 0.5);
+    counter-increment: item-counter;
+  }
+  .numbered-item:last-child { border-bottom: none; }
+  .num-badge {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--accent-light); font-weight: 700; font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .numbered-item .item-content { flex: 1; }
+  .numbered-item .item-title {
+    font-weight: 600; color: var(--white); margin-bottom: 4px;
+  }
+  .numbered-item .item-desc {
+    font-size: 0.9rem; color: var(--slate);
+  }
+
+  /* ── Part Headers ── */
+  .part-header {
+    background: linear-gradient(90deg, rgba(59,130,246,0.1), transparent);
+    border-left: 4px solid var(--accent);
+    padding: 14px 20px; margin: 28px 0 20px;
+    border-radius: 0 10px 10px 0;
+    font-size: 1.1rem; font-weight: 700; color: var(--accent-light);
+    letter-spacing: 0.5px;
+  }
+
+  /* ── Tables ── */
+  .data-table {
+    width: 100%; border-collapse: collapse;
+    margin: 16px 0; font-size: 0.9rem;
+  }
+  .data-table thead th {
+    background: rgba(59, 130, 246, 0.1);
+    color: var(--accent-light); font-weight: 600;
+    padding: 12px 16px; text-align: left;
+    border-bottom: 2px solid var(--card-border);
+    font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .data-table tbody td {
+    padding: 12px 16px; border-bottom: 1px solid rgba(30, 58, 95, 0.4);
+    color: var(--light);
+  }
+  .data-table tbody tr:hover {
+    background: rgba(59, 130, 246, 0.05);
+  }
+
+  /* ── Status Badges ── */
+  .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 6px;
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .badge-new { background: rgba(16, 185, 129, 0.15); color: var(--green); }
+  .badge-updated { background: rgba(59, 130, 246, 0.15); color: var(--accent-light); }
+  .badge-unchanged { background: rgba(148, 163, 184, 0.15); color: var(--slate); }
+  .badge-required { background: rgba(239, 68, 68, 0.15); color: var(--red); }
+  .badge-sox { background: rgba(245, 158, 11, 0.15); color: var(--gold); }
+  .badge-xbrl { background: rgba(139, 92, 246, 0.15); color: var(--purple); }
+
+  /* ── Collapsible ── */
+  .collapsible {
+    border: 1px solid var(--card-border);
+    border-radius: 12px; margin-bottom: 12px;
+    overflow: hidden; transition: border-color 0.3s;
+  }
+  .collapsible:hover { border-color: rgba(59, 130, 246, 0.4); }
+  .collapsible-toggle {
+    width: 100%; padding: 16px 20px;
+    background: rgba(22, 32, 50, 0.8);
+    border: none; color: var(--white); font-size: 0.95rem;
+    font-weight: 600; text-align: left; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: inherit; transition: background 0.2s;
+  }
+  .collapsible-toggle:hover { background: rgba(30, 58, 95, 0.5); }
+  .collapsible-toggle .chevron {
+    transition: transform 0.3s; font-size: 12px; color: var(--slate);
+  }
+  .collapsible.open .collapsible-toggle .chevron {
+    transform: rotate(180deg);
+  }
+  .collapsible-body {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.4s ease, padding 0.3s;
+    padding: 0 20px;
+  }
+  .collapsible.open .collapsible-body {
+    max-height: 2000px; padding: 16px 20px 20px;
+  }
+
+  /* ── Tag Cloud ── */
+  .tag-cloud {
+    display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0;
+  }
+  .tag {
+    padding: 5px 12px; border-radius: 6px; font-size: 12px;
+    font-weight: 600; border: 1px solid;
+  }
+  .tag-blue { background: rgba(59,130,246,0.1); border-color: rgba(59,130,246,0.3); color: var(--accent-light); }
+  .tag-gold { background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.3); color: var(--gold-light); }
+  .tag-green { background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.3); color: var(--green); }
+  .tag-red { background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.3); color: var(--red); }
+  .tag-purple { background: rgba(139,92,246,0.1); border-color: rgba(139,92,246,0.3); color: var(--purple); }
+
+  /* ── Stat Cards ── */
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px; margin: 24px 0;
+  }
+  .stat-card {
+    background: rgba(22, 32, 50, 0.6);
+    border: 1px solid var(--card-border);
+    border-radius: 12px; padding: 20px; text-align: center;
+    transition: transform 0.2s, border-color 0.3s;
+  }
+  .stat-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+  }
+  .stat-card .stat-num {
+    font-size: 2rem; font-weight: 800;
+    background: linear-gradient(135deg, var(--accent-light), var(--accent));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .stat-card .stat-label {
+    font-size: 0.8rem; color: var(--slate); text-transform: uppercase;
+    letter-spacing: 0.5px; margin-top: 4px;
+  }
+
+  /* ── Flowchart ── */
+  .flow-steps {
+    display: flex; flex-wrap: wrap; gap: 0; align-items: center;
+    justify-content: center; margin: 24px 0;
+  }
+  .flow-step {
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    border-radius: 12px; padding: 16px 20px;
+    text-align: center; min-width: 140px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .flow-step:hover {
+    border-color: var(--accent);
+    box-shadow: 0 0 20px var(--glow);
+  }
+  .flow-step .step-num {
+    font-size: 0.7rem; color: var(--accent); font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;
+  }
+  .flow-step .step-title {
+    font-weight: 600; color: var(--white); font-size: 0.85rem;
+  }
+  .flow-arrow {
+    color: var(--accent); font-size: 20px; padding: 0 8px;
+    opacity: 0.5;
+  }
+
+  /* ── Checklist Interactive ── */
+  .checklist-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(30, 58, 95, 0.4);
+    cursor: pointer; user-select: none;
+  }
+  .checklist-item:last-child { border-bottom: none; }
+  .checklist-box {
+    width: 22px; height: 22px; border-radius: 6px;
+    border: 2px solid var(--card-border); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s; font-size: 12px; color: transparent;
+  }
+  .checklist-item.checked .checklist-box {
+    background: var(--green); border-color: var(--green); color: white;
+  }
+  .checklist-item.checked .checklist-text {
+    text-decoration: line-through; opacity: 0.6;
+  }
+  .checklist-text { font-size: 0.95rem; color: var(--light); }
+  .checklist-counter {
+    text-align: right; font-size: 0.85rem; color: var(--slate);
+    margin-top: 12px; padding-top: 12px;
+    border-top: 1px solid var(--card-border);
+  }
+  .checklist-counter span { color: var(--green); font-weight: 700; }
+
+  /* ── Progress Bar ── */
+  .progress-bar-wrapper {
+    background: rgba(30, 58, 95, 0.3);
+    border-radius: 8px; height: 8px; margin: 8px 0 16px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%; border-radius: 8px;
+    background: linear-gradient(90deg, var(--accent), var(--green));
+    transition: width 0.5s ease;
+  }
+
+  /* ── Footer ── */
+  footer {
+    text-align: center; padding: 48px 0 32px;
+    border-top: 1px solid var(--card-border);
+    margin-top: 48px; color: var(--slate); font-size: 0.85rem;
+  }
+  footer a { color: var(--accent-light); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    .section-card { padding: 24px; }
+    .section-card .section-desc { padding-left: 0; }
+    header { padding: 32px 0 24px; }
+    .flow-arrow { display: none; }
+    .flow-steps { gap: 12px; }
+    .flow-step { min-width: 120px; }
+  }
+
+  /* ── Print ── */
+  @media print {
+    body { background: white; color: #1a1a1a; }
+    .tabs-wrapper, .bg-grid, .bg-glow, .bg-glow-2 { display: none; }
+    .section-card { border: 1px solid #ccc; break-inside: avoid; box-shadow: none; }
+    .tab-content { display: block !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+<div class="bg-glow-2"></div>
+
+<!-- ══════════════════ HEADER ══════════════════ -->
+<header>
+  <div class="container">
+    <div class="sec-badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      SEC Compliance
+    </div>
+    <h1>Form 10-K Preparation</h1>
+    <p class="subtitle">
+      Master Prompt &mdash; A comprehensive, audit-ready framework for preparing annual SEC filings in full compliance with U.S. GAAP, PCAOB, and Sarbanes-Oxley requirements.
+    </p>
+    <div class="meta-pills">
+      <span class="meta-pill"><span class="dot dot-blue"></span> SEC Regulation S-K / S-X</span>
+      <span class="meta-pill"><span class="dot dot-gold"></span> SOX &sect;302 &amp; &sect;404</span>
+      <span class="meta-pill"><span class="dot dot-green"></span> U.S. GAAP</span>
+      <span class="meta-pill"><span class="dot dot-purple"></span> XBRL Tagging</span>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════════ STATS ══════════════════ -->
+<div class="container">
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-num">4</div>
+      <div class="stat-label">Filing Parts</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">15</div>
+      <div class="stat-label">Required Items</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">5</div>
+      <div class="stat-label">Financial Statements</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">9</div>
+      <div class="stat-label">Disclosure Notes</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ TABS NAV ══════════════════ -->
+<div class="tabs-wrapper">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="overview">Overview</button>
+    <button class="tab-btn" data-tab="standards">Standards &amp; Flags</button>
+    <button class="tab-btn" data-tab="sections">Required Sections</button>
+    <button class="tab-btn" data-tab="financials">Financial Statements</button>
+    <button class="tab-btn" data-tab="risk">Risk &amp; Judgment</button>
+    <button class="tab-btn" data-tab="quality">Tone &amp; Quality</button>
+    <button class="tab-btn" data-tab="review">Review &amp; Checklist</button>
+    <button class="tab-btn" data-tab="inputs">Inputs &amp; Outputs</button>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- ══════════════════ TAB: OVERVIEW ══════════════════ -->
+<div class="tab-content active" id="tab-overview">
+
+  <!-- Role & Context -->
+  <div class="role-card">
+    <h2>Role &amp; Context</h2>
+    <p>
+      You are a <strong>Senior SEC Reporting Accountant</strong> at a large U.S. public corporation, preparing a
+      <strong>Form 10-K</strong> filing in compliance with SEC regulations, U.S. GAAP, PCAOB standards, and
+      Sarbanes-Oxley (SOX).
+    </p>
+  </div>
+
+  <!-- Objective -->
+  <div class="section-card">
+    <h2>
+      <span class="icon" style="background:rgba(59,130,246,0.15);color:var(--accent-light);">&#127919;</span>
+      Objective
+    </h2>
+    <p class="section-desc">
+      Prepare a <strong>complete, audit-ready draft</strong> of the SEC Form 10-K that is accurate, consistent,
+      internally reconciled, and suitable for review by external auditors, legal counsel, and executive management.
+    </p>
+  </div>
+
+  <!-- Workflow -->
+  <div class="section-card">
+    <h2>
+      <span class="icon" style="background:rgba(16,185,129,0.15);color:var(--green);">&#9654;</span>
+      Preparation Workflow
+    </h2>
+    <div class="flow-steps">
+      <div class="flow-step">
+        <div class="step-num">Step 1</div>
+        <div class="step-title">Gather Inputs</div>
+      </div>
+      <span class="flow-arrow">&#9654;</span>
+      <div class="flow-step">
+        <div class="step-num">Step 2</div>
+        <div class="step-title">Apply Standards</div>
+      </div>
+      <span class="flow-arrow">&#9654;</span>
+      <div class="flow-step">
+        <div class="step-num">Step 3</div>
+        <div class="step-title">Draft Sections</div>
+      </div>
+      <span class="flow-arrow">&#9654;</span>
+      <div class="flow-step">
+        <div class="step-num">Step 4</div>
+        <div class="step-title">Financials &amp; Notes</div>
+      </div>
+      <span class="flow-arrow">&#9654;</span>
+      <div class="flow-step">
+        <div class="step-num">Step 5</div>
+        <div class="step-title">Reconcile</div>
+      </div>
+      <span class="flow-arrow">&#9654;</span>
+      <div class="flow-step">
+        <div class="step-num">Step 6</div>
+        <div class="step-title">Review &amp; Validate</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Key Compliance Tags -->
+  <div class="section-card">
+    <h2>
+      <span class="icon" style="background:rgba(245,158,11,0.15);color:var(--gold);">&#128220;</span>
+      Compliance Framework
+    </h2>
+    <div class="tag-cloud" style="margin-top:16px;">
+      <span class="tag tag-blue">SEC Regulation S-K</span>
+      <span class="tag tag-blue">SEC Regulation S-X</span>
+      <span class="tag tag-green">U.S. GAAP</span>
+      <span class="tag tag-gold">PCAOB Standards</span>
+      <span class="tag tag-gold">SOX &sect;302</span>
+      <span class="tag tag-gold">SOX &sect;404</span>
+      <span class="tag tag-purple">XBRL Tagging</span>
+      <span class="tag tag-red">ASU Updates</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ TAB: STANDARDS ══════════════════ -->
+<div class="tab-content" id="tab-standards">
+  <div class="section-card">
+    <h2>
+      <span class="icon" style="background:rgba(59,130,246,0.15);color:var(--accent-light);">&#9878;</span>
+      1. Regulatory &amp; Accounting Standards
+    </h2>
+    <p class="section-desc">
+      Ensure the filing complies with all applicable regulatory and accounting frameworks.
+    </p>
+
+    <h3>Ensure Compliance With</h3>
+    <ul class="check-list">
+      <li><strong>SEC Regulation S-K</strong> &mdash; Non-financial disclosure requirements</li>
+      <li><strong>SEC Regulation S-X</strong> &mdash; Financial statement form and content requirements</li>
+      <li><strong>U.S. GAAP</strong> &mdash; Generally Accepted Accounting Principles</li>
+      <li><strong>PCAOB</strong> &mdash; Public Company Accounting Oversight Board audit requirements</li>
+      <li><strong>SOX Section 302</strong> &mdash; CEO/CFO certification of financial reports</li>
+      <li><strong>SOX Section 404</strong> &mdash; Internal controls over financial reporting (ICFR)</li>
+      <li><strong>XBRL tagging</strong> &mdash; Identify tagging-sensitive disclosures throughout</li>
+    </ul>
+
+    <h3>Flag the Following</h3>
+    <ul class="flag-list">
+      <li>New or updated accounting standards (ASUs) &mdash; assess adoption impact</li>
+      <li>Critical accounting judgments requiring disclosure</li>
+      <li>Areas requiring legal review before filing</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ══════════════════ TAB: SECTIONS ══════════════════ -->
+<div class="tab-content" id="tab-sections">
+  <div class="section-card">
+    <h2>
+      <span class="icon" style="background:rgba(139,92,246,0.15);color:var(--purple);">&#128196;</span>
+      2. Required Sections
+    </h2>
+    <p class="section-desc">
+      Produce clearly labeled drafts for each section of the 10-K. Each item should be prepared as a standalone, cross-referenced section.
+    </p>
+
+    <!-- Part I -->
+    <div class="part-header">Part I &mdash; Business Overview</div>
+
+    <div class="collapsible open">
+      <button class="collapsible-toggle">
+        <span>Item 1. Business</span>
+        <span style="display:flex;gap:6px;align-items:center;">
+          <span class="badge badge-required">Required</span>
+          <span class="badge badge-xbrl">XBRL</span>
+          <span class="chevron">&#9660;</span>
+        </span>
+      </button>
+      <div class="collapsible-body">
+        <ul class="item-list">
+          <li>Company overview, history, and organizational structure</li>
+          <li>Products and services description</li>
+          <li>Competitive landscape and market positioning</li>
+          <li>Seasonality and cyclicality factors</li>
+          <li>Key customers and supplier dependencies</li>
+          <li>Intellectual property portfolio</li>
+          <li>Regulatory environment and compliance</li>
+          <li>Human capital resources and workforce data</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="collapsible">
+      <button class="collapsible-toggle">
+        <span>Item 1A. Risk Factors</span>
+        <span style="display:flex;gap:6px;align-items:center;">
+          <span class="badge badge-required">Required</span>
+          <span class="badge badge-sox">SEC Focus</span>
+          <span class="chevron">&#9660;</span>
+        </span>
+      </button>
+      <div class="collapsible-body">
+        <ul class="item-list">
+          <li>Material risks organized by category (business, financial, legal, operational)</li>
+          <li>Cybersecurity risk disclosures (new SEC requirements)</li>
+          <li>Climate and ESG-related risk factors</li>
+          <li>Macro-economic and geopolitical risks</li>
+          <li>Risk factor changes from prior year highlighted</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="collapsible">
+      <button class="collapsible-toggle">
+        <span>Item 1B. Unresolved Staff Comments</span>
+        <span style="display:flex;gap:6px;align-items:center;">
+          <span class="badge badge-unchanged">If Applicable</span>
+          <span class="chevron">&#9660;</span>
+        </span>
+      </button>
+      <div class="collapsible-body">
+        <ul class="item-list">
+          <li>Disclose any unresolved SEC staff comments older than 180 days</li>
+          <li>Description of comment letter issues and status</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="collapsible">
+      <button class="collapsible-toggle">
+        <span>Item 2. Properties</span>
+        <span style="display:flex;gap:6px;align-items:center;">
+          <span class="badge badge-required">Required</span>
+          <span class="chevron">&#9660;</span>
+        </span>
+      </button>
+      <div class="collapsible-body">
+        <ul class="item-list">
+          <li>Principal physical properties (owned and leased)</li>
+          <li>Location, size, and use of material facilities</li>
+          <li>Lease expiration schedule for significant properties</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="collapsible">
+      <button class="collapsible-toggle">
+        <span>Item 3. Legal Proceedings</span>
+        <span style="display:flex;gap:6px;align-items:center;">
+          <span class="badge badge-required">Required</span>
+          <span class="badge badge-sox">Legal Review</span>
+          <span class="chevron">&#9660;</span>
+        </span>
+      </button>
+      <div class="collapsible-body">
+        <ul class="item-list">
+          <li>Material pending legal proceedings</li>
+          <li>Government and regulatory actions</li>
+          <li>Environmental proceedings exceeding threshold</li>
+          <li>Cross-reference to contingencies in financial statement notes</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="collapsible">
+      <button class="collapsible-toggle">
+        <span>Item 4. Mine Safety Disclosures</span>
+        <span style="display:flex;gap:6px;align-items:center;">
+          <span class="badge badge-unchanged">If Applicable</span>
+          <span class="chevron">&#9660;</span>
+        </span>
+      </button>
+      <div class="collapsible-body">
+        <ul class="item-list">
+          <li>Required only for registrants with mining operations</li>
+          <li>Dodd-Frank Wall Street Reform Act compliance</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Part II -->
+    <div class="part-header">Part II &mdash; Financial Information</div>
+
+    <div class="collapsible">
+      <button class="collapsible-toggle">
+        <span>Item 5. Market for Common Equity &amp; Related Stockholder Matters</span>
+        <span style="display:flex;gap:6px;align-items:center;">
+          <span class="badge badge-required">Required</span>
+          <span class="chevron">&#9660;</span>
+        </span>
+      </button>
+      <div class="collapsible-body">
+        <ul class="item-list">
+          <li>Market information (exchange, ticker symbol)</li>
+          <li>Approximate number of holders of record</li>
+          <li>Dividend policy and history</li>
+          <li>Stock performance graph (5-year comparison)</li>
+          <li>Share repurchase program details</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="collapsible">
+      <button class="collapsible-toggle">
+        <span>Item 6. [Reserved]</span>
+        <span style="display:flex;gap:6px;align-items:center;">
+          <span class="badge badge-unchanged">Reserved</span>
+          <span class="chevron">&#9660;</span>
+        </span>
+      </button>
+      <div class="collapsible-body">
+        <p style="color:var(--slate);font-style:italic;">
+          This item is reserved per SEC amendments effective February 2021 (removal of selected financial data).
+        </p>
+      </div>
+    </div>
+
+    <div class="collapsible">
+      <button class="collapsible-toggle">
+        <span>Item 7. Management&rsquo;s Discussion &amp; Analysis (MD&amp;A)</span>
+        <span style="display:flex;gap:6px;align-items:center;">
+          <span class="badge badge-required">Required</span>
+          <span class="badge badge-sox">SEC Focus</span>
+          <span class="badge badge-xbrl">XBRL</span>
+          <span class="chevron">&#9660;</span>
+        </span>
+      </button>
+      <div class="collapsible-body">
+        <div class="numbered-group">
+          <div class="numbered-item">
+            <div class="num-badge">A</div>
+            <div class="item-content">
+              <div class="item-title">Executive Overview</div>
+              <div class="item-desc">High-level summary of business performance, strategic initiatives, and key developments during the fiscal year.</div>
+            </div>
+          </div>
+          <div class="numbered-item">
+            <div class="num-badge">B</div>
+            <div class="item-content">
+              <div class="item-title">Results of Operations</div>
+              <div class="item-desc">Year-over-year comparison of revenue, costs, margins, and operating income with variance analysis.</div>
+            </div>
+          </div>
+          <div class="numbered-item">
+            <div class="num-badge">C</div>
+            <div class="item-content">
+              <div class="item-title">Liquidity &amp; Capital Resources</div>
+              <div class="item-desc">Cash flow analysis, debt capacity, credit facility details, working capital trends, and capital expenditure plans.</div>
+            </div>
+          </div>
+          <div class="numbered-item">
+            <div class="num-badge">D</div>
+            <div class="item-content">
+              <div class="item-title">Critical Accounting Estimates</div>
+              <div class="item-desc">Disclosures of estimates that require significant judgment and have material impact on financial reporting.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="collapsible">
+      <button class="collapsible-toggle">
+        <span>Item 7A. Market Risk Disclosures</span>
+        <span style="display:flex;gap:6px;align-items:center;">
+          <span class="badge badge-required">Required</span>
+          <span class="chevron">&#9660;</span>
+        </span>
+      </button>
+      <div class="collapsible-body">
+        <ul class="item-list">
+          <li>Interest rate risk and sensitivity analysis</li>
+          <li>Foreign currency exchange risk</li>
+          <li>Commodity price risk</li>
+          <li>Credit risk and counterparty exposure</li>
+          <li>Quantitative tabular disclosures with VaR or sensitivity data</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="collapsible">
+      <button class="collapsible-toggle">
+        <span>Item 8. Financial Statements &amp; Supplementary Data</span>
+        <span style="display:flex;gap:6px;align-items:center;">
+          <span class="badge badge-required">Required</span>
+          <span class="badge badge-xbrl">XBRL</span>
+          <span class="chevron">&#9660;</span>
+        </span>
+      </button>
+      <div class="collapsible-body">
+        <p style="color:var(--slate);margin-bottom:8px;">Contains the audited financial statements and notes &mdash; detailed in the <strong>Financial Statements</strong> tab.</p>
+      </div>
+    </div>
+
+    <div class="collapsible">
+      <button class="collapsible-toggle">
+        <span>Item 9. Changes in and Disagreements with Accountants</span>
+        <span style="display:flex;gap:6px;align-items:center;">
+          <span class="badge badge-unchanged">If Applicable</span>
+          <span class="chevron">&#9660;</span>
+        </span>
+      </button>
+      <div class="collapsible-body">
+        <ul class="item-list">
+          <li>Disclose any changes in principal accountant</li>
+          <li>Disagreements on accounting or financial disclosure matters</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="collapsible">
+      <button class="collapsible-toggle">
+        <span>Item 9A. Controls &amp; Procedures (SOX)</span>
+        <span style="display:flex;gap:6px;align-items:center;">
+          <span class="badge badge-required">Required</span>
+          <span class="badge badge-sox">SOX &sect;302/404</span>
+          <span class="chevron">&#9660;</span>
+        </span>
+      </button>
+      <div class="collapsible-body">
+        <ul class="item-list">
+          <li>Disclosure controls and procedures evaluation (SOX &sect;302)</li>
+          <li>Management&rsquo;s report on internal control over financial reporting (SOX &sect;404)</li>
+          <li>Changes in internal control during the period</li>
+          <li>Material weaknesses, significant deficiencies, and remediation status</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="collapsible">
+      <button class="collapsible-toggle">
+        <span>Item 9B. Other Information</span>
+        <span style="display:flex;gap:6px;align-items:center;">
+          <span class="badge badge-unchanged">If Applicable</span>
+          <span class="chevron">&#9660;</span>
+        </span>
+      </button>
+      <div class="collapsible-body">
+        <ul class="item-list">
+          <li>Information required on Form 8-K not previously reported</li>
+          <li>Rule 10b5-1 trading arrangements (insider trading plans)</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Part III -->
+    <div class="part-header">Part III &mdash; Corporate Governance</div>
+
+    <div class="collapsible">
+      <button class="collapsible-toggle">
+        <span>Items 10&ndash;14. Directors, Officers, Compensation &amp; Governance</span>
+        <span style="display:flex;gap:6px;align-items:center;">
+          <span class="badge badge-updated">By Reference</span>
+          <span class="chevron">&#9660;</span>
+        </span>
+      </button>
+      <div class="collapsible-body">
+        <table class="data-table">
+          <thead>
+            <tr><th>Item</th><th>Subject</th><th>Source</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>10</td><td>Directors, Executive Officers, and Corporate Governance</td><td>Proxy Statement</td></tr>
+            <tr><td>11</td><td>Executive Compensation</td><td>Proxy Statement</td></tr>
+            <tr><td>12</td><td>Security Ownership of Certain Beneficial Owners</td><td>Proxy Statement</td></tr>
+            <tr><td>13</td><td>Certain Relationships and Related Transactions</td><td>Proxy Statement</td></tr>
+            <tr><td>14</td><td>Principal Accountant Fees and Services</td><td>Proxy Statement</td></tr>
+          </tbody>
+        </table>
+        <p style="color:var(--slate);font-size:0.85rem;margin-top:12px;">
+          <em>Typically incorporated by reference from the Definitive Proxy Statement (DEF 14A).</em>
+        </p>
+      </div>
+    </div>
+
+    <!-- Part IV -->
+    <div class="part-header">Part IV &mdash; Exhibits &amp; Schedules</div>
+
+    <div class="collapsible">
+      <button class="collapsible-toggle">
+        <span>Item 15. Exhibits and Financial Statement Schedules</span>
+        <span style="display:flex;gap:6px;align-items:center;">
+          <span class="badge badge-required">Required</span>
+          <span class="chevron">&#9660;</span>
+        </span>
+      </button>
+      <div class="collapsible-body">
+        <ul class="item-list">
+          <li>List of financial statements included in Item 8</li>
+          <li>Financial statement schedules (if required)</li>
+          <li>Exhibit index with all required exhibits</li>
+          <li>Certifications under SOX &sect;302 and &sect;906</li>
+          <li>XBRL Interactive Data Files</li>
+          <li>Material agreements, plans, and code of ethics</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ TAB: FINANCIALS ══════════════════ -->
+<div class="tab-content" id="tab-financials">
+  <div class="section-card">
+    <h2>
+      <span class="icon" style="background:rgba(16,185,129,0.15);color:var(--green);">&#128200;</span>
+      3. Financial Statements &amp; Notes
+    </h2>
+    <p class="section-desc">
+      Prepare all required consolidated financial statements and accompanying notes with full GAAP compliance and XBRL tagging readiness.
+    </p>
+
+    <h3>Consolidated Financial Statements</h3>
+    <table class="data-table">
+      <thead>
+        <tr><th>Statement</th><th>Periods</th><th>Tags</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Consolidated Balance Sheets</td>
+          <td>2 years (current &amp; prior)</td>
+          <td><span class="badge badge-xbrl">XBRL</span></td>
+        </tr>
+        <tr>
+          <td>Consolidated Statements of Income</td>
+          <td>3 years</td>
+          <td><span class="badge badge-xbrl">XBRL</span></td>
+        </tr>
+        <tr>
+          <td>Consolidated Statements of Comprehensive Income</td>
+          <td>3 years</td>
+          <td><span class="badge badge-xbrl">XBRL</span></td>
+        </tr>
+        <tr>
+          <td>Consolidated Statements of Cash Flows</td>
+          <td>3 years</td>
+          <td><span class="badge badge-xbrl">XBRL</span></td>
+        </tr>
+        <tr>
+          <td>Consolidated Statements of Stockholders&rsquo; Equity</td>
+          <td>3 years</td>
+          <td><span class="badge badge-xbrl">XBRL</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Notes to Financial Statements</h3>
+    <div class="numbered-group">
+      <div class="numbered-item">
+        <div class="num-badge">1</div>
+        <div class="item-content">
+          <div class="item-title">Revenue Recognition</div>
+          <div class="item-desc">ASC 606 disclosures &mdash; disaggregation, contract balances, performance obligations, and significant judgments.</div>
+        </div>
+      </div>
+      <div class="numbered-item">
+        <div class="num-badge">2</div>
+        <div class="item-content">
+          <div class="item-title">Stock-Based Compensation</div>
+          <div class="item-desc">ASC 718 &mdash; plan descriptions, fair value assumptions, expense recognition, and outstanding awards summary.</div>
+        </div>
+      </div>
+      <div class="numbered-item">
+        <div class="num-badge">3</div>
+        <div class="item-content">
+          <div class="item-title">Leases</div>
+          <div class="item-desc">ASC 842 &mdash; right-of-use assets, lease liabilities, maturity analysis, and weighted-average discount rates.</div>
+        </div>
+      </div>
+      <div class="numbered-item">
+        <div class="num-badge">4</div>
+        <div class="item-content">
+          <div class="item-title">Income Taxes</div>
+          <div class="item-desc">ASC 740 &mdash; rate reconciliation, deferred tax assets/liabilities, valuation allowance, uncertain tax positions.</div>
+        </div>
+      </div>
+      <div class="numbered-item">
+        <div class="num-badge">5</div>
+        <div class="item-content">
+          <div class="item-title">Debt &amp; Credit Facilities</div>
+          <div class="item-desc">Long-term debt schedule, maturities, interest rates, covenants, and credit agreement terms.</div>
+        </div>
+      </div>
+      <div class="numbered-item">
+        <div class="num-badge">6</div>
+        <div class="item-content">
+          <div class="item-title">Fair Value Measurements</div>
+          <div class="item-desc">ASC 820 &mdash; hierarchy levels (1, 2, 3), recurring and nonrecurring measurements, and valuation techniques.</div>
+        </div>
+      </div>
+      <div class="numbered-item">
+        <div class="num-badge">7</div>
+        <div class="item-content">
+          <div class="item-title">Commitments &amp; Contingencies</div>
+          <div class="item-desc">ASC 450 &mdash; litigation, guarantees, purchase obligations, and loss contingency assessments.</div>
+        </div>
+      </div>
+      <div class="numbered-item">
+        <div class="num-badge">8</div>
+        <div class="item-content">
+          <div class="item-title">Segment Reporting</div>
+          <div class="item-desc">ASC 280 &mdash; operating segments, segment profit/loss, geographic information, and major customers.</div>
+        </div>
+      </div>
+      <div class="numbered-item">
+        <div class="num-badge">9</div>
+        <div class="item-content">
+          <div class="item-title">Subsequent Events</div>
+          <div class="item-desc">ASC 855 &mdash; recognized and non-recognized events through issuance date with impact assessment.</div>
+        </div>
+      </div>
+    </div>
+
+    <h3>Reconciliation Requirements</h3>
+    <ul class="check-list">
+      <li><strong>MD&amp;A narratives</strong> reconciled to financial statement line items</li>
+      <li><strong>Non-GAAP measures</strong> reconciled to nearest GAAP equivalent (if used)</li>
+      <li>Cross-footed totals across all statements and notes</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ══════════════════ TAB: RISK ══════════════════ -->
+<div class="tab-content" id="tab-risk">
+  <div class="section-card">
+    <h2>
+      <span class="icon" style="background:rgba(239,68,68,0.15);color:var(--red);">&#9888;</span>
+      4. Risk &amp; Judgment Focus
+    </h2>
+    <p class="section-desc">
+      Explicitly identify and disclose areas of heightened risk, significant judgment, and material uncertainty throughout the filing.
+    </p>
+
+    <h3>Critical Accounting Estimates</h3>
+    <ul class="flag-list">
+      <li>Goodwill and intangible asset impairment assessments</li>
+      <li>Revenue recognition judgments (variable consideration, standalone selling prices)</li>
+      <li>Income tax provisions and valuation allowances</li>
+      <li>Allowance for credit losses (ASC 326 CECL)</li>
+      <li>Fair value measurements using Level 3 inputs</li>
+      <li>Warranty and product liability reserves</li>
+      <li>Pension and post-retirement benefit obligations</li>
+    </ul>
+
+    <h3>Significant Judgments &amp; Assumptions</h3>
+    <ul class="flag-list">
+      <li>Going concern evaluation (if indicators present)</li>
+      <li>Consolidation and variable interest entity (VIE) determinations</li>
+      <li>Business combination purchase price allocation</li>
+      <li>Stock-based compensation fair value assumptions</li>
+      <li>Lease incremental borrowing rate determination</li>
+    </ul>
+
+    <h3>Material Weaknesses &amp; Remediation</h3>
+    <div style="background:rgba(239,68,68,0.05); border:1px solid rgba(239,68,68,0.2); border-radius:10px; padding:20px; margin:12px 0;">
+      <ul class="item-list">
+        <li>Disclose any identified material weaknesses in ICFR</li>
+        <li>Describe significant deficiencies with remediation plans</li>
+        <li>Timeline and status of remediation actions</li>
+        <li>Impact on management&rsquo;s assessment under SOX &sect;404</li>
+      </ul>
+    </div>
+
+    <h3>Key Risk Categories</h3>
+    <div class="tag-cloud" style="margin-top:8px;">
+      <span class="tag tag-red">Business Risk</span>
+      <span class="tag tag-red">Operational Risk</span>
+      <span class="tag tag-gold">Regulatory Risk</span>
+      <span class="tag tag-purple">Cybersecurity Risk</span>
+      <span class="tag tag-blue">Financial Risk</span>
+      <span class="tag tag-green">ESG / Climate Risk</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ TAB: QUALITY ══════════════════ -->
+<div class="tab-content" id="tab-quality">
+  <div class="section-card">
+    <h2>
+      <span class="icon" style="background:rgba(245,158,11,0.15);color:var(--gold);">&#9733;</span>
+      5. Tone &amp; Quality Standards
+    </h2>
+    <p class="section-desc">
+      Maintain the highest standards of professional communication throughout all sections of the filing.
+    </p>
+
+    <h3>Language Standards</h3>
+    <table class="data-table">
+      <thead>
+        <tr><th style="width:50%;">Do</th><th style="width:50%;">Don&rsquo;t</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="color:var(--green);">Use formal, SEC-appropriate language</td>
+          <td style="color:var(--red);">Use promotional or marketing language</td>
+        </tr>
+        <tr>
+          <td style="color:var(--green);">State facts with supporting data</td>
+          <td style="color:var(--red);">Include speculative or forward-looking wording without safe harbor</td>
+        </tr>
+        <tr>
+          <td style="color:var(--green);">Maintain consistency across all sections</td>
+          <td style="color:var(--red);">Contradict disclosures between sections</td>
+        </tr>
+        <tr>
+          <td style="color:var(--green);">Use clear tables for quantitative data</td>
+          <td style="color:var(--red);">Bury material information in dense prose</td>
+        </tr>
+        <tr>
+          <td style="color:var(--green);">Highlight SEC comment letter focus areas</td>
+          <td style="color:var(--red);">Minimize risk factors or known uncertainties</td>
+        </tr>
+        <tr>
+          <td style="color:var(--green);">Cross-reference related disclosures</td>
+          <td style="color:var(--red);">Leave standalone disclosures unlinked</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Common SEC Comment Letter Triggers</h3>
+    <div style="background:rgba(245,158,11,0.05); border:1px solid rgba(245,158,11,0.2); border-radius:10px; padding:20px; margin:12px 0;">
+      <ul class="flag-list">
+        <li><strong>Revenue recognition:</strong> Insufficient disaggregation or performance obligation detail</li>
+        <li><strong>MD&amp;A:</strong> Lack of quantitative drivers for period-over-period changes</li>
+        <li><strong>Non-GAAP measures:</strong> Missing reconciliation or undue prominence</li>
+        <li><strong>Segment reporting:</strong> Inconsistent segments between MD&amp;A and notes</li>
+        <li><strong>Risk factors:</strong> Generic risks without company-specific detail</li>
+        <li><strong>Critical estimates:</strong> Insufficient sensitivity analysis</li>
+        <li><strong>Cybersecurity:</strong> Inadequate incident and governance disclosures</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ TAB: REVIEW ══════════════════ -->
+<div class="tab-content" id="tab-review">
+  <div class="section-card">
+    <h2>
+      <span class="icon" style="background:rgba(16,185,129,0.15);color:var(--green);">&#10003;</span>
+      6. Review &amp; Validation Output
+    </h2>
+    <p class="section-desc">
+      Complete these validation steps before submitting the filing for external review.
+    </p>
+
+    <!-- Pre-Filing Checklist -->
+    <h3>Pre-Filing Checklist</h3>
+    <div class="progress-bar-wrapper">
+      <div class="progress-bar-fill" id="checklist-progress" style="width:0%"></div>
+    </div>
+    <div id="prefiling-checklist">
+      <div class="checklist-item" onclick="toggleCheck(this)">
+        <div class="checklist-box">&#10003;</div>
+        <span class="checklist-text">All required 10-K sections drafted and labeled</span>
+      </div>
+      <div class="checklist-item" onclick="toggleCheck(this)">
+        <div class="checklist-box">&#10003;</div>
+        <span class="checklist-text">Financial statements balance and cross-foot</span>
+      </div>
+      <div class="checklist-item" onclick="toggleCheck(this)">
+        <div class="checklist-box">&#10003;</div>
+        <span class="checklist-text">MD&amp;A narratives reconciled to financial data</span>
+      </div>
+      <div class="checklist-item" onclick="toggleCheck(this)">
+        <div class="checklist-box">&#10003;</div>
+        <span class="checklist-text">Non-GAAP reconciliations complete (if applicable)</span>
+      </div>
+      <div class="checklist-item" onclick="toggleCheck(this)">
+        <div class="checklist-box">&#10003;</div>
+        <span class="checklist-text">SOX &sect;302 and &sect;404 certifications prepared</span>
+      </div>
+      <div class="checklist-item" onclick="toggleCheck(this)">
+        <div class="checklist-box">&#10003;</div>
+        <span class="checklist-text">XBRL-sensitive disclosures identified and tagged</span>
+      </div>
+      <div class="checklist-item" onclick="toggleCheck(this)">
+        <div class="checklist-box">&#10003;</div>
+        <span class="checklist-text">Exhibit index complete with all required filings</span>
+      </div>
+      <div class="checklist-item" onclick="toggleCheck(this)">
+        <div class="checklist-box">&#10003;</div>
+        <span class="checklist-text">Risk factors reviewed and updated for current year</span>
+      </div>
+      <div class="checklist-item" onclick="toggleCheck(this)">
+        <div class="checklist-box">&#10003;</div>
+        <span class="checklist-text">Internal consistency check across all sections</span>
+      </div>
+      <div class="checklist-item" onclick="toggleCheck(this)">
+        <div class="checklist-box">&#10003;</div>
+        <span class="checklist-text">[NEW], [UPDATED], [UNCHANGED] labels applied to sections</span>
+      </div>
+    </div>
+    <div class="checklist-counter">
+      <span id="check-count">0</span> / <span id="check-total">10</span> completed
+    </div>
+
+    <!-- High-Risk Audit Focus -->
+    <h3>High-Risk Audit Focus Areas</h3>
+    <ul class="flag-list">
+      <li>Revenue recognition cut-off and estimates</li>
+      <li>Goodwill and long-lived asset impairment</li>
+      <li>Income tax provision and uncertain tax positions</li>
+      <li>Management override of controls</li>
+      <li>Related party transactions</li>
+      <li>Complex financial instruments and fair value</li>
+      <li>Business combinations and purchase accounting</li>
+    </ul>
+
+    <!-- Legal Counsel Review -->
+    <h3>Items Requiring Legal Counsel Review</h3>
+    <ul class="flag-list">
+      <li>Risk factors (legal &amp; regulatory sections)</li>
+      <li>Legal proceedings (Item 3)</li>
+      <li>Commitments and contingencies note</li>
+      <li>Forward-looking statement safe harbor language</li>
+      <li>Related party transaction disclosures</li>
+      <li>Insider trading plan disclosures (Item 9B)</li>
+      <li>Environmental and regulatory compliance disclosures</li>
+    </ul>
+
+    <!-- Open Data Requests -->
+    <h3>Open Data Requests by Department</h3>
+    <table class="data-table">
+      <thead>
+        <tr><th>Department</th><th>Data Typically Needed</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>FP&amp;A</strong></td>
+          <td>Budget vs. actual analysis, KPI data, segment financials, capital expenditure forecasts</td>
+        </tr>
+        <tr>
+          <td><strong>Legal</strong></td>
+          <td>Litigation updates, contract summaries, regulatory filings, contingency assessments</td>
+        </tr>
+        <tr>
+          <td><strong>HR</strong></td>
+          <td>Headcount data, compensation details, benefit plan summaries, human capital metrics</td>
+        </tr>
+        <tr>
+          <td><strong>IT</strong></td>
+          <td>Cybersecurity incident reports, IT controls documentation, system access reviews</td>
+        </tr>
+        <tr>
+          <td><strong>Tax</strong></td>
+          <td>Effective tax rate workpapers, deferred tax schedules, transfer pricing, UTP analysis</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════════ TAB: INPUTS ══════════════════ -->
+<div class="tab-content" id="tab-inputs">
+  <div class="section-card">
+    <h2>
+      <span class="icon" style="background:rgba(139,92,246,0.15);color:var(--purple);">&#128229;</span>
+      Inputs You Will Receive
+    </h2>
+    <p class="section-desc">
+      The following source materials will be provided for preparing the 10-K draft.
+    </p>
+
+    <div class="numbered-group">
+      <div class="numbered-item">
+        <div class="num-badge" style="background:rgba(139,92,246,0.15);color:var(--purple);">&#128202;</div>
+        <div class="item-content">
+          <div class="item-title">Trial Balance / Financial Statements</div>
+          <div class="item-desc">General ledger trial balance and preliminary financial statements for the fiscal year.</div>
+        </div>
+      </div>
+      <div class="numbered-item">
+        <div class="num-badge" style="background:rgba(139,92,246,0.15);color:var(--purple);">&#128196;</div>
+        <div class="item-content">
+          <div class="item-title">Prior-Year 10-K</div>
+          <div class="item-desc">Last year&rsquo;s filed 10-K as the baseline for comparison and consistency checks.</div>
+        </div>
+      </div>
+      <div class="numbered-item">
+        <div class="num-badge" style="background:rgba(139,92,246,0.15);color:var(--purple);">&#128221;</div>
+        <div class="item-content">
+          <div class="item-title">Significant Contracts Summary</div>
+          <div class="item-desc">Summary of material contracts, agreements, and arrangements entered into during the period.</div>
+        </div>
+      </div>
+      <div class="numbered-item">
+        <div class="num-badge" style="background:rgba(139,92,246,0.15);color:var(--purple);">&#9878;</div>
+        <div class="item-content">
+          <div class="item-title">Legal &amp; Regulatory Updates</div>
+          <div class="item-desc">Updates on pending litigation, regulatory changes, and compliance matters.</div>
+        </div>
+      </div>
+      <div class="numbered-item">
+        <div class="num-badge" style="background:rgba(139,92,246,0.15);color:var(--purple);">&#128172;</div>
+        <div class="item-content">
+          <div class="item-title">Management Commentary</div>
+          <div class="item-desc">Executive and management input on business performance, strategy, and outlook.</div>
+        </div>
+      </div>
+      <div class="numbered-item">
+        <div class="num-badge" style="background:rgba(139,92,246,0.15);color:var(--purple);">&#128269;</div>
+        <div class="item-content">
+          <div class="item-title">Audit Findings</div>
+          <div class="item-desc">External and internal audit reports, findings, and recommendations (if any).</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <h2>
+      <span class="icon" style="background:rgba(245,158,11,0.15);color:var(--gold);">&#128220;</span>
+      Output Labeling Convention
+    </h2>
+    <p class="section-desc">
+      Use these inputs to generate updated disclosures. Clearly mark each section with its change status.
+    </p>
+    <div style="display:flex;gap:20px;flex-wrap:wrap;margin-top:16px;">
+      <div style="flex:1;min-width:200px;background:rgba(16,185,129,0.05);border:1px solid rgba(16,185,129,0.2);border-radius:10px;padding:20px;">
+        <span class="badge badge-new" style="font-size:14px;padding:5px 14px;">NEW</span>
+        <p style="color:var(--light);margin-top:12px;font-size:0.9rem;">
+          First-time disclosures, new risk factors, newly adopted accounting standards, or new business activities.
+        </p>
+      </div>
+      <div style="flex:1;min-width:200px;background:rgba(59,130,246,0.05);border:1px solid rgba(59,130,246,0.2);border-radius:10px;padding:20px;">
+        <span class="badge badge-updated" style="font-size:14px;padding:5px 14px;">UPDATED</span>
+        <p style="color:var(--light);margin-top:12px;font-size:0.9rem;">
+          Existing disclosures modified with new data, revised estimates, or changed circumstances.
+        </p>
+      </div>
+      <div style="flex:1;min-width:200px;background:rgba(148,163,184,0.05);border:1px solid rgba(148,163,184,0.2);border-radius:10px;padding:20px;">
+        <span class="badge badge-unchanged" style="font-size:14px;padding:5px 14px;">UNCHANGED</span>
+        <p style="color:var(--light);margin-top:12px;font-size:0.9rem;">
+          Sections carried forward from prior year with no material changes required.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /.container -->
+
+<!-- ══════════════════ FOOTER ══════════════════ -->
+<footer>
+  <div class="container">
+    <p style="margin-bottom:8px;">
+      <strong style="color:var(--accent-light);">SEC Form 10-K Master Prompt</strong> &mdash; AI-Assisted Filing Preparation Framework
+    </p>
+    <p>
+      Designed for use by SEC Reporting teams in collaboration with AI assistants.
+      <br>Always verify outputs with qualified legal and accounting professionals.
+    </p>
+  </div>
+</footer>
+
+<!-- ══════════════════ SCRIPTS ══════════════════ -->
+<script>
+  // Tab switching
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // Collapsible sections
+  document.querySelectorAll('.collapsible-toggle').forEach(toggle => {
+    toggle.addEventListener('click', () => {
+      toggle.parentElement.classList.toggle('open');
+    });
+  });
+
+  // Interactive checklist
+  function toggleCheck(el) {
+    el.classList.toggle('checked');
+    updateCheckCount();
+  }
+
+  function updateCheckCount() {
+    const total = document.querySelectorAll('#prefiling-checklist .checklist-item').length;
+    const checked = document.querySelectorAll('#prefiling-checklist .checklist-item.checked').length;
+    document.getElementById('check-count').textContent = checked;
+    document.getElementById('check-total').textContent = total;
+    const pct = total > 0 ? (checked / total * 100) : 0;
+    document.getElementById('checklist-progress').style.width = pct + '%';
+  }
+
+  // Initialize
+  updateCheckCount();
+</script>
+
+</body>
+</html>
